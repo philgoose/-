@@ -1,0 +1,2456 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한화투자증권 | Elite Analyst Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=DM+Mono:wght@300;400;500&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg-primary: #070A0F;
+    --bg-secondary: #0D1117;
+    --bg-card: #111827;
+    --bg-card2: #161D2C;
+    --accent-gold: #C9A84C;
+    --accent-gold-light: #E8CC7A;
+    --accent-blue: #3B82F6;
+    --accent-green: #10B981;
+    --accent-red: #EF4444;
+    --accent-purple: #8B5CF6;
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-muted: #475569;
+    --border: rgba(201,168,76,0.15);
+    --border-subtle: rgba(255,255,255,0.06);
+    --glow-gold: 0 0 30px rgba(201,168,76,0.2);
+    --glow-blue: 0 0 20px rgba(59,130,246,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 10% 20%, rgba(201,168,76,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(59,130,246,0.05) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h60v60H0z' fill='none'/%3E%3Ccircle cx='30' cy='30' r='0.5' fill='rgba(255,255,255,0.03)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(7,10,15,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+  }
+
+  .header-inner {
+    max-width: 1600px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-mark {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-light));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    color: var(--bg-primary);
+    font-size: 16px;
+    box-shadow: var(--glow-gold);
+  }
+
+  .logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+
+  .logo-text .brand { font-size: 13px; font-weight: 700; color: var(--accent-gold); letter-spacing: 1px; }
+  .logo-text .sub { font-size: 10px; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; font-family: 'DM Mono', monospace; }
+
+  .nav-tabs {
+    display: flex;
+    gap: 2px;
+    background: rgba(255,255,255,0.04);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .nav-tab {
+    padding: 7px 16px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-secondary);
+    border: none;
+    background: none;
+    letter-spacing: 0.3px;
+  }
+
+  .nav-tab.active {
+    background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-light));
+    color: var(--bg-primary);
+    font-weight: 700;
+    box-shadow: 0 2px 12px rgba(201,168,76,0.4);
+  }
+
+  .nav-tab:hover:not(.active) { color: var(--text-primary); background: rgba(255,255,255,0.06); }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent-green);
+    padding: 5px 10px;
+    background: rgba(16,185,129,0.08);
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 20px;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--accent-green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .time-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* MAIN LAYOUT */
+  .main-container {
+    position: relative;
+    z-index: 1;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* TICKER STRIP */
+  .ticker-strip {
+    overflow: hidden;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 8px 0;
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .ticker-strip::before, .ticker-strip::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 60px;
+    z-index: 2;
+  }
+  .ticker-strip::before { left: 0; background: linear-gradient(to right, var(--bg-primary), transparent); }
+  .ticker-strip::after { right: 0; background: linear-gradient(to left, var(--bg-primary), transparent); }
+
+  .ticker-inner {
+    display: flex;
+    gap: 0;
+    animation: ticker 35s linear infinite;
+    width: max-content;
+  }
+
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .ticker-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 24px;
+    border-right: 1px solid var(--border-subtle);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+
+  .ticker-item .ticker-name { color: var(--text-secondary); font-weight: 500; }
+  .ticker-item .ticker-price { color: var(--text-primary); font-weight: 600; }
+  .ticker-item .ticker-chg.up { color: var(--accent-green); }
+  .ticker-item .ticker-chg.down { color: var(--accent-red); }
+
+  /* GRID */
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+  .col-span-2 { grid-column: span 2; }
+  .col-span-3 { grid-column: span 3; }
+
+  /* CARDS */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 20px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .card:hover {
+    border-color: var(--border);
+    box-shadow: var(--glow-gold);
+  }
+
+  .card-gold {
+    background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(201,168,76,0.03));
+    border-color: rgba(201,168,76,0.25);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title .icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+  }
+
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  .badge-gold { background: rgba(201,168,76,0.15); color: var(--accent-gold); border: 1px solid rgba(201,168,76,0.3); }
+  .badge-green { background: rgba(16,185,129,0.1); color: var(--accent-green); }
+  .badge-red { background: rgba(239,68,68,0.1); color: var(--accent-red); }
+  .badge-blue { background: rgba(59,130,246,0.1); color: var(--accent-blue); }
+
+  /* KPI METRICS */
+  .kpi-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .kpi-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .kpi-change {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .kpi-change.up { color: var(--accent-green); }
+  .kpi-change.down { color: var(--accent-red); }
+
+  /* SECTION TITLE */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--text-primary), var(--accent-gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* TABLES */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .data-table th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-subtle);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .data-table td {
+    padding: 12px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    color: var(--text-secondary);
+    transition: color 0.2s;
+  }
+
+  .data-table tr:hover td { color: var(--text-primary); background: rgba(255,255,255,0.02); }
+  .data-table td:first-child { color: var(--text-primary); font-weight: 500; }
+
+  .data-table .mono {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+
+  /* BUTTONS */
+  .btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-light));
+    color: var(--bg-primary);
+    box-shadow: 0 4px 15px rgba(201,168,76,0.3);
+  }
+
+  .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(201,168,76,0.4); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .btn-outline:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+
+  /* INPUTS */
+  .input-group { margin-bottom: 14px; }
+  .input-label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; letter-spacing: 0.5px; text-transform: uppercase; font-family: 'DM Mono', monospace; }
+  
+  .input-field, .select-field {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .input-field:focus, .select-field:focus {
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+  }
+
+  .select-field option { background: var(--bg-card); }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.8s ease;
+  }
+
+  /* SCORE RING */
+  .score-ring-container {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .score-ring {
+    position: relative;
+    width: 100px;
+    height: 100px;
+  }
+
+  .score-ring svg { transform: rotate(-90deg); }
+
+  .score-ring .score-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .score-ring .score-num { font-size: 26px; font-weight: 700; color: var(--text-primary); }
+  .score-ring .score-label { font-size: 9px; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+
+  /* TABS within pages */
+  .inner-tabs { display: flex; gap: 4px; margin-bottom: 20px; }
+  .inner-tab {
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--text-muted);
+    background: none;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .inner-tab.active {
+    color: var(--accent-gold);
+    border-color: rgba(201,168,76,0.3);
+    background: rgba(201,168,76,0.08);
+  }
+  .inner-tab:hover:not(.active) { color: var(--text-secondary); }
+
+  .inner-panel { display: none; }
+  .inner-panel.active { display: block; }
+
+  /* WATERFALL CHART */
+  .waterfall-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+  }
+
+  /* RATING STARS */
+  .star-rating { display: flex; gap: 3px; }
+  .star { font-size: 14px; }
+  .star.filled { color: var(--accent-gold); }
+  .star.empty { color: var(--text-muted); }
+
+  /* SIGNAL BADGE */
+  .signal {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .signal-buy { background: rgba(16,185,129,0.15); color: var(--accent-green); border: 1px solid rgba(16,185,129,0.3); }
+  .signal-sell { background: rgba(239,68,68,0.15); color: var(--accent-red); border: 1px solid rgba(239,68,68,0.3); }
+  .signal-hold { background: rgba(201,168,76,0.12); color: var(--accent-gold); border: 1px solid rgba(201,168,76,0.3); }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border-subtle); margin: 16px 0; }
+
+  /* TOOLTIP-STYLE ROW */
+  .data-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .data-row:last-child { border-bottom: none; }
+  .data-row .dr-label { font-size: 12px; color: var(--text-muted); }
+  .data-row .dr-value { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; color: var(--text-primary); }
+
+  /* HEAT MAP */
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    gap: 4px;
+  }
+
+  .heatmap-cell {
+    aspect-ratio: 1.5;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s;
+    padding: 6px;
+  }
+
+  .heatmap-cell:hover { transform: scale(1.05); z-index: 10; }
+  .heatmap-cell .hm-name { font-size: 10px; font-weight: 700; color: var(--bg-primary); }
+  .heatmap-cell .hm-chg { font-size: 9px; font-family: 'DM Mono', monospace; color: var(--bg-primary); opacity: 0.9; }
+
+  /* CHART CONTAINER */
+  .chart-wrap {
+    position: relative;
+    height: 220px;
+  }
+
+  .chart-wrap-lg {
+    position: relative;
+    height: 300px;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate-in {
+    animation: fadeInUp 0.4s ease forwards;
+  }
+
+  .animate-in:nth-child(2) { animation-delay: 0.05s; }
+  .animate-in:nth-child(3) { animation-delay: 0.1s; }
+  .animate-in:nth-child(4) { animation-delay: 0.15s; }
+
+  /* DCF SPECIFIC */
+  .dcf-result-box {
+    background: linear-gradient(135deg, rgba(201,168,76,0.12), rgba(201,168,76,0.04));
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .dcf-result-box .result-label { font-size: 11px; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; font-family: 'DM Mono', monospace; }
+  .dcf-result-box .result-value { font-family: 'Playfair Display', serif; font-size: 40px; font-weight: 900; color: var(--text-primary); }
+  .dcf-result-box .result-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  /* SCENARIO BADGE */
+  .scenario-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+
+  .scenario-color {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .scenario-name { font-size: 13px; font-weight: 600; flex: 1; }
+  .scenario-price { font-family: 'DM Mono', monospace; font-size: 13px; }
+  .scenario-upside { font-family: 'DM Mono', monospace; font-size: 12px; }
+
+  /* PEER TABLE */
+  .peer-rank {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .rank-1 { background: var(--accent-gold); color: var(--bg-primary); }
+  .rank-2 { background: rgba(148,163,184,0.3); color: var(--text-primary); }
+  .rank-3 { background: rgba(180,120,60,0.4); color: var(--text-primary); }
+
+  /* TAG */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    background: rgba(139,92,246,0.1);
+    color: var(--accent-purple);
+    border: 1px solid rgba(139,92,246,0.2);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 3px; }
+
+  /* RISK METER */
+  .risk-meter {
+    position: relative;
+    height: 8px;
+    background: linear-gradient(to right, #10B981, #F59E0B, #EF4444);
+    border-radius: 4px;
+    margin: 8px 0;
+  }
+
+  .risk-indicator {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%) translateX(-50%);
+    width: 16px;
+    height: 16px;
+    background: white;
+    border-radius: 50%;
+    border: 2px solid var(--bg-primary);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    transition: left 0.6s ease;
+  }
+
+  /* FOOTER */
+  .footer-note {
+    text-align: center;
+    padding: 20px;
+    font-size: 11px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-subtle);
+    margin-top: 32px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Responsive */
+  @media (max-width: 1100px) {
+    .grid-3, .grid-4 { grid-template-columns: repeat(2,1fr); }
+    .col-span-2, .col-span-3 { grid-column: span 1; }
+  }
+  @media (max-width: 700px) {
+    .grid-3, .grid-4, .grid-2 { grid-template-columns: 1fr; }
+    .nav-tabs { display: none; }
+  }
+
+  /* LOADING ANIMATION */
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .shimmer {
+    background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo-area">
+      <div class="logo-mark">H</div>
+      <div class="logo-text">
+        <span class="brand">한화투자증권</span>
+        <span class="sub">Elite Analyst Platform</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab active" onclick="switchPage('dashboard')">📊 대시보드</button>
+      <button class="nav-tab" onclick="switchPage('valuation')">💰 밸류에이션</button>
+      <button class="nav-tab" onclick="switchPage('screening')">🔍 종목스크리닝</button>
+      <button class="nav-tab" onclick="switchPage('risk')">⚡ 리스크분석</button>
+      <button class="nav-tab" onclick="switchPage('report')">📝 리포트생성</button>
+    </nav>
+
+    <div class="header-right">
+      <div class="live-badge">
+        <span class="live-dot"></span>
+        LIVE
+      </div>
+      <div class="time-display" id="clock">--:--:--</div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);padding:4px 8px;background:rgba(255,255,255,0.03);border-radius:4px;border:1px solid var(--border-subtle);">데이터 기준: 2026.02.17 | Investing.com · 한국거래소</div>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main-container">
+
+  <!-- TICKER STRIP -->
+  <div class="ticker-strip">
+    <div class="ticker-inner" id="tickerInner"></div>
+  </div>
+
+  <!-- PAGE: DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="section-header animate-in">
+      <h1 class="section-title">시장 인텔리전스 허브</h1>
+      <div style="display:flex;gap:8px;">
+        <span class="badge badge-gold">KOSPI 오픈</span>
+        <button class="btn btn-outline" onclick="refreshData()">↻ 새로고침</button>
+      </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="grid-4 animate-in" style="margin-bottom:16px;">
+      <div class="card card-gold">
+        <div class="card-title"><span class="icon">📈</span>KOSPI</div>
+        <div class="kpi-value" id="kospiVal">5,548.72</div>
+        <div class="kpi-sub">한국 종합 주가지수 (사상 최고 근접)</div>
+        <div class="kpi-change up" id="kospiChg">▲ +61.42 (+1.12%)</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">🔷</span>KOSDAQ</div>
+        <div class="kpi-value">1,118.43</div>
+        <div class="kpi-sub">코스닥 지수</div>
+        <div class="kpi-change down">▼ -10.61 (-0.94%)</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">💵</span>원/달러</div>
+        <div class="kpi-value">1,440.95</div>
+        <div class="kpi-sub">KRW/USD (2026.02.17 기준)</div>
+        <div class="kpi-change up">▲ +3.32 (+0.23%)</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">🛢️</span>유가 (WTI)</div>
+        <div class="kpi-value">$72.14</div>
+        <div class="kpi-sub">서부 텍사스산 원유</div>
+        <div class="kpi-change down">▼ -0.63 (-0.87%)</div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid-3 animate-in" style="margin-bottom:16px;">
+      <div class="card col-span-2">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">📉</span>KOSPI 지수 추이 (1Y)</div>
+          <div class="inner-tabs" style="margin-bottom:0;">
+            <button class="inner-tab active" onclick="switchChart('1M',this)">1M</button>
+            <button class="inner-tab" onclick="switchChart('3M',this)">3M</button>
+            <button class="inner-tab" onclick="switchChart('6M',this)">6M</button>
+            <button class="inner-tab" onclick="switchChart('1Y',this)">1Y</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="kospiChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">🌡️</span>시장 센티멘트</div>
+        </div>
+        <div style="text-align:center;margin-bottom:16px;">
+          <canvas id="sentimentChart" width="160" height="160" style="max-width:160px;max-height:160px;margin:0 auto;display:block;"></canvas>
+        </div>
+        <div class="data-row">
+          <span class="dr-label">공포/탐욕 지수</span>
+          <span class="dr-value" style="color:var(--accent-green)">78 — 극단적 탐욕</span>
+        </div>
+        <div class="data-row">
+          <span class="dr-label">외국인 순매수</span>
+          <span class="dr-value" style="color:var(--accent-green)">+2조5,597억</span>
+        </div>
+        <div class="data-row">
+          <span class="dr-label">기관 순매수</span>
+          <span class="dr-value" style="color:var(--accent-red)">-8,242억</span>
+        </div>
+        <div class="data-row">
+          <span class="dr-label">VIX (변동성)</span>
+          <span class="dr-value">18.24</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sector Heatmap & Top Picks -->
+    <div class="grid-2 animate-in" style="margin-bottom:16px;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">🗺️</span>섹터 히트맵</div>
+          <span class="badge badge-blue">실시간</span>
+        </div>
+        <div class="heatmap-grid" id="heatmap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">⭐</span>애널리스트 TOP 픽</div>
+          <button class="btn btn-gold" style="font-size:11px;padding:5px 12px;">보고서 생성</button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>종목</th>
+              <th>현재가</th>
+              <th>목표가</th>
+              <th>상승여력</th>
+              <th>의견</th>
+            </tr>
+          </thead>
+          <tbody id="topPicksTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Market Breadth -->
+    <div class="grid-3 animate-in">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;"><span class="icon">📊</span>시장 폭 분석</div>
+        <div class="data-row">
+          <span class="dr-label">상승 종목수</span>
+          <span class="dr-value" style="color:var(--accent-green)">487 (42.3%)</span>
+        </div>
+        <div class="data-row">
+          <span class="dr-label">하락 종목수</span>
+          <span class="dr-value" style="color:var(--accent-red)">612 (53.2%)</span>
+        </div>
+        <div class="data-row">
+          <span class="dr-label">보합 종목수</span>
+          <span class="dr-value">53 (4.6%)</span>
+        </div>
+        <div class="data-row">
+          <span class="dr-label">52주 신고가</span>
+          <span class="dr-value" style="color:var(--accent-green)">23 종목</span>
+        </div>
+        <div class="data-row">
+          <span class="dr-label">52주 신저가</span>
+          <span class="dr-value" style="color:var(--accent-red)">41 종목</span>
+        </div>
+        <div class="data-row">
+          <span class="dr-label">ADL (누적)</span>
+          <span class="dr-value">-125</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;"><span class="icon">💹</span>섹터별 자금흐름</div>
+        <div class="chart-wrap">
+          <canvas id="flowChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;"><span class="icon">📰</span>오늘의 핵심 이슈</div>
+        <div id="newsSection"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: VALUATION -->
+  <div class="page" id="page-valuation">
+    <div class="section-header animate-in">
+      <h1 class="section-title">밸류에이션 엔진</h1>
+      <span class="tag">AI-Powered DCF + 상대가치</span>
+    </div>
+
+    <div class="inner-tabs">
+      <button class="inner-tab active" onclick="switchInner('valuation','dcf',this)">DCF 모델</button>
+      <button class="inner-tab" onclick="switchInner('valuation','peer',this)">상대가치 (Peer)</button>
+      <button class="inner-tab" onclick="switchInner('valuation','sotp',this)">SOTP 분석</button>
+    </div>
+
+    <!-- DCF TAB -->
+    <div class="inner-panel active" id="valuation-dcf">
+      <div class="grid-3">
+        <div class="card col-span-1">
+          <div class="card-title" style="margin-bottom:16px;"><span class="icon">⚙️</span>DCF 입력 변수</div>
+
+          <div class="input-group">
+            <div class="input-label">종목코드 / 회사명</div>
+            <input type="text" class="input-field" id="dcfCompany" value="삼성전자 (005930)" placeholder="종목 입력...">
+          </div>
+
+          <div class="grid-2" style="gap:10px;">
+            <div class="input-group">
+              <div class="input-label">기준 매출 (억원)</div>
+              <input type="number" class="input-field" id="dcfRevenue" value="320000">
+            </div>
+            <div class="input-group">
+              <div class="input-label">EBITDA 마진 (%)</div>
+              <input type="number" class="input-field" id="dcfEbitda" value="28.5">
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap:10px;">
+            <div class="input-group">
+              <div class="input-label">매출 성장률 1-5년 (%)</div>
+              <input type="number" class="input-field" id="dcfGrowth1" value="12.0">
+            </div>
+            <div class="input-group">
+              <div class="input-label">매출 성장률 6-10년 (%)</div>
+              <input type="number" class="input-field" id="dcfGrowth2" value="7.0">
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap:10px;">
+            <div class="input-group">
+              <div class="input-label">WACC (%)</div>
+              <input type="number" class="input-field" id="dcfWacc" value="9.5">
+            </div>
+            <div class="input-group">
+              <div class="input-label">영구성장률 (%)</div>
+              <input type="number" class="input-field" id="dcfTerminal" value="2.5">
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap:10px;">
+            <div class="input-group">
+              <div class="input-label">CapEx / 매출 (%)</div>
+              <input type="number" class="input-field" id="dcfCapex" value="8.0">
+            </div>
+            <div class="input-group">
+              <div class="input-label">발행주식수 (백만주)</div>
+              <input type="number" class="input-field" id="dcfShares" value="5969.78">
+            </div>
+          </div>
+
+          <div class="input-group">
+            <div class="input-label">순부채 (억원)</div>
+            <input type="number" class="input-field" id="dcfDebt" value="-42000">
+          </div>
+
+          <button class="btn btn-gold" style="width:100%;margin-top:8px;" onclick="runDCF()">🚀 DCF 모델 실행</button>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card-title"><span class="icon">📊</span>DCF 결과</div>
+
+          <div class="dcf-result-box" id="dcfResultBox">
+            <div class="result-label">적정 주가 (DCF)</div>
+            <div class="result-value" id="dcfPrice">₩78,420</div>
+            <div class="result-sub" id="dcfUpside">현재가 대비 +28.4% 상승여력</div>
+          </div>
+
+          <div>
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:12px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1px;">시나리오 분석</div>
+            <div class="scenario-row">
+              <div class="scenario-color" style="background:#10B981;"></div>
+              <div class="scenario-name">Bull Case</div>
+              <div class="scenario-price mono" style="color:var(--accent-green);" id="bullPrice">₩95,200</div>
+              <div class="scenario-upside" style="color:var(--accent-green);" id="bullUpside">+55.7%</div>
+            </div>
+            <div class="scenario-row">
+              <div class="scenario-color" style="background:var(--accent-gold);"></div>
+              <div class="scenario-name">Base Case</div>
+              <div class="scenario-price mono" id="basePrice">₩78,420</div>
+              <div class="scenario-upside" style="color:var(--accent-gold);" id="baseUpside">+28.4%</div>
+            </div>
+            <div class="scenario-row">
+              <div class="scenario-color" style="background:#EF4444;"></div>
+              <div class="scenario-name">Bear Case</div>
+              <div class="scenario-price mono" style="color:var(--accent-red);" id="bearPrice">₩52,100</div>
+              <div class="scenario-upside" style="color:var(--accent-red);" id="bearUpside">-14.6%</div>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1px;">가치 분해</div>
+            <div class="data-row">
+              <span class="dr-label">명시적 예측기간 PV</span>
+              <span class="dr-value" id="pvFcf">₩245.8조</span>
+            </div>
+            <div class="data-row">
+              <span class="dr-label">잔존가치 PV</span>
+              <span class="dr-value" id="pvTerminal">₩182.3조</span>
+            </div>
+            <div class="data-row">
+              <span class="dr-label">기업가치 (EV)</span>
+              <span class="dr-value" id="evTotal">₩428.1조</span>
+            </div>
+            <div class="data-row">
+              <span class="dr-label">순부채 조정</span>
+              <span class="dr-value" style="color:var(--accent-green);">+₩4.2조</span>
+            </div>
+            <div class="data-row">
+              <span class="dr-label">시가총액 (적정)</span>
+              <span class="dr-value" id="mcap">₩432.3조</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px;"><span class="icon">📈</span>FCF 예측 (10년)</div>
+          <div class="chart-wrap-lg">
+            <canvas id="fcfChart"></canvas>
+          </div>
+
+          <hr class="divider">
+
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1px;">민감도 분석 (WACC × 성장률)</div>
+          <div id="sensitivityTable" style="overflow-x:auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PEER TAB -->
+    <div class="inner-panel" id="valuation-peer">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">🏢</span>Peer 그룹 비교</div>
+            <div>
+              <select class="select-field" style="width:auto;font-size:12px;">
+                <option>반도체</option>
+                <option>IT 서비스</option>
+                <option>2차전지</option>
+                <option>바이오</option>
+              </select>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>회사명</th>
+                <th>P/E</th>
+                <th>P/B</th>
+                <th>EV/EBITDA</th>
+                <th>ROE</th>
+                <th>의견</th>
+              </tr>
+            </thead>
+            <tbody id="peerTable"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px;"><span class="icon">🕸️</span>멀티플 레이더</div>
+          <div class="chart-wrap-lg">
+            <canvas id="radarChart"></canvas>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:8px;">vs 업종 평균 대비 포지셔닝</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOTP TAB -->
+    <div class="inner-panel" id="valuation-sotp">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px;"><span class="icon">🧩</span>사업부문별 가치 (SOTP)</div>
+          <div class="chart-wrap">
+            <canvas id="sotpChart"></canvas>
+          </div>
+          <div id="sotpRows" style="margin-top:16px;"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px;"><span class="icon">🏗️</span>NAV 분석</div>
+          <div id="navRows"></div>
+          <hr class="divider">
+          <div class="dcf-result-box">
+            <div class="result-label">Sum-of-the-Parts 적정가</div>
+            <div class="result-value">₩89,500</div>
+            <div class="result-sub">현재가 대비 +46.4% 상승여력</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: SCREENING -->
+  <div class="page" id="page-screening">
+    <div class="section-header animate-in">
+      <h1 class="section-title">퀀트 종목 스크리닝</h1>
+      <button class="btn btn-gold" onclick="runScreener()">⚡ 스크리닝 실행</button>
+    </div>
+
+    <div class="grid-3 animate-in" style="margin-bottom:20px;">
+      <div class="card" style="grid-column:span 1;">
+        <div class="card-title" style="margin-bottom:16px;"><span class="icon">🎛️</span>스크리닝 조건 설정</div>
+
+        <div class="input-group">
+          <div class="input-label">섹터</div>
+          <select class="select-field" id="sectorFilter">
+            <option value="">전체</option>
+            <option>반도체/IT</option>
+            <option>바이오/헬스케어</option>
+            <option>2차전지/ESG</option>
+            <option>금융/보험</option>
+            <option>소비재/유통</option>
+            <option>에너지/화학</option>
+            <option>건설/부동산</option>
+          </select>
+        </div>
+
+        <div class="grid-2" style="gap:10px;">
+          <div class="input-group">
+            <div class="input-label">P/E 최소</div>
+            <input type="number" class="input-field" id="peMin" value="0">
+          </div>
+          <div class="input-group">
+            <div class="input-label">P/E 최대</div>
+            <input type="number" class="input-field" id="peMax" value="30">
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:10px;">
+          <div class="input-group">
+            <div class="input-label">ROE 최소 (%)</div>
+            <input type="number" class="input-field" id="roeMin" value="10">
+          </div>
+          <div class="input-group">
+            <div class="input-label">부채비율 최대 (%)</div>
+            <input type="number" class="input-field" id="debtMax" value="100">
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:10px;">
+          <div class="input-group">
+            <div class="input-label">매출증가율 최소 (%)</div>
+            <input type="number" class="input-field" id="growthMin" value="5">
+          </div>
+          <div class="input-group">
+            <div class="input-label">배당수익률 최소 (%)</div>
+            <input type="number" class="input-field" id="dividendMin" value="0">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">시가총액</div>
+          <select class="select-field" id="mcapFilter">
+            <option>전체</option>
+            <option>대형주 (1조↑)</option>
+            <option>중형주 (3천억~1조)</option>
+            <option>소형주 (3천억↓)</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">애널리스트 의견</div>
+          <select class="select-field" id="ratingFilter">
+            <option>전체</option>
+            <option>강력매수 (Strong Buy)</option>
+            <option>매수 (Buy)</option>
+            <option>보유 (Hold)</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">퀀트 팩터 전략</div>
+          <select class="select-field" id="factorFilter">
+            <option>종합 (Multi-Factor)</option>
+            <option>모멘텀 (Momentum)</option>
+            <option>밸류에이션 (Value)</option>
+            <option>품질 (Quality)</option>
+            <option>저변동성 (Low Vol)</option>
+          </select>
+        </div>
+
+        <button class="btn btn-gold" style="width:100%;" onclick="runScreener()">🔍 조건 적용</button>
+      </div>
+
+      <div class="card col-span-2">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">🏆</span>스크리닝 결과 <span class="badge badge-gold" id="resultCount">28개 종목</span></div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-outline" onclick="sortResults('score')">점수순</button>
+            <button class="btn btn-outline" onclick="sortResults('upside')">상승여력순</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>순위</th>
+                <th>종목명</th>
+                <th>섹터</th>
+                <th>P/E</th>
+                <th>ROE</th>
+                <th>매출증가</th>
+                <th>부채비율</th>
+                <th>퀀트 점수</th>
+                <th>의견</th>
+                <th>상승여력</th>
+              </tr>
+            </thead>
+            <tbody id="screeningResults"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: RISK ANALYSIS -->
+  <div class="page" id="page-risk">
+    <div class="section-header animate-in">
+      <h1 class="section-title">리스크 관리 시스템</h1>
+      <span class="badge badge-red">VaR • 시나리오 • 포트폴리오</span>
+    </div>
+
+    <div class="grid-3 animate-in" style="margin-bottom:16px;">
+      <div class="card card-gold">
+        <div class="card-title" style="margin-bottom:14px;"><span class="icon">⚠️</span>포트폴리오 VaR (95%)</div>
+        <div class="kpi-value">-₩4.28억</div>
+        <div class="kpi-sub">1일 기준 최대 손실 추정</div>
+        <div class="risk-meter"><div class="risk-indicator" style="left:38%;"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-top:4px;font-family:'DM Mono',monospace;">
+          <span>낮음</span><span>보통</span><span>높음</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;"><span class="icon">📉</span>CVaR (99%) / Expected Shortfall</div>
+        <div class="kpi-value">-₩6.91억</div>
+        <div class="kpi-sub">꼬리위험 기대손실</div>
+        <div class="risk-meter"><div class="risk-indicator" style="left:55%;"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-top:4px;font-family:'DM Mono',monospace;">
+          <span>낮음</span><span>보통</span><span>높음</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;"><span class="icon">📐</span>포트폴리오 그리스</div>
+        <div class="data-row">
+          <span class="dr-label">Beta (시장 민감도)</span>
+          <span class="dr-value" style="color:var(--accent-gold)">1.24</span>
+        </div>
+        <div class="data-row">
+          <span class="dr-label">Alpha (초과수익)</span>
+          <span class="dr-value" style="color:var(--accent-green)">+3.42%</span>
+        </div>
+        <div class="data-row">
+          <span class="dr-label">Sharpe Ratio</span>
+          <span class="dr-value">1.87</span>
+        </div>
+        <div class="data-row">
+          <span class="dr-label">Sortino Ratio</span>
+          <span class="dr-value">2.34</span>
+        </div>
+        <div class="data-row">
+          <span class="dr-label">Max Drawdown</span>
+          <span class="dr-value" style="color:var(--accent-red)">-18.6%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2 animate-in" style="margin-bottom:16px;">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px;"><span class="icon">🌊</span>스트레스 테스트 시나리오</div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>시나리오</th>
+              <th>확률</th>
+              <th>예상 손실</th>
+              <th>영향도</th>
+            </tr>
+          </thead>
+          <tbody id="stressTable"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px;"><span class="icon">🔗</span>상관관계 히트맵</div>
+        <div id="corrMatrix"></div>
+      </div>
+    </div>
+
+    <div class="grid-3 animate-in">
+      <div class="card col-span-2">
+        <div class="card-title" style="margin-bottom:16px;"><span class="icon">📊</span>수익률 분포 & 몬테카를로 시뮬레이션</div>
+        <div class="chart-wrap-lg">
+          <canvas id="varChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;"><span class="icon">⚖️</span>리스크 팩터 분해</div>
+        <div id="riskFactors"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: REPORT GENERATOR -->
+  <div class="page" id="page-report">
+    <div class="section-header animate-in">
+      <h1 class="section-title">AI 리포트 생성기</h1>
+      <span class="tag">GPT-Enhanced Analytics</span>
+    </div>
+
+    <div class="grid-3 animate-in">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px;"><span class="icon">📋</span>리포트 설정</div>
+
+        <div class="input-group">
+          <div class="input-label">리포트 타입</div>
+          <select class="select-field" id="reportType">
+            <option>기업 분석 리포트 (Full Coverage)</option>
+            <option>섹터 전망 리포트</option>
+            <option>퀀트 모델 포트폴리오</option>
+            <option>매크로 시장 전망</option>
+            <option>실적 프리뷰 / 리뷰</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">분석 대상 종목</div>
+          <input type="text" class="input-field" id="reportTicker" value="삼성전자 (005930)" placeholder="종목명 또는 코드">
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">투자의견</div>
+          <select class="select-field" id="reportRating">
+            <option>매수 (Buy) ★★★★★</option>
+            <option>시장수익률상회 (Outperform)</option>
+            <option>보유 (Hold)</option>
+            <option>시장수익률하회 (Underperform)</option>
+            <option>매도 (Sell)</option>
+          </select>
+        </div>
+
+        <div class="grid-2" style="gap:10px;">
+          <div class="input-group">
+            <div class="input-label">목표주가 (원)</div>
+            <input type="number" class="input-field" id="reportTarget" value="240000">
+          </div>
+          <div class="input-group">
+            <div class="input-label">현재주가 (원)</div>
+            <input type="number" class="input-field" id="reportCurrent" value="181200">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">투자 포인트 (핵심 3가지)</div>
+          <textarea class="input-field" style="height:80px;resize:none;" id="reportThesis">1. HBM4 엔비디아 납품 승인 임박 — AI 업사이클 정점 수혜
+2. KOSPI 사상 최고치 속 삼성전자 역대 최고가 181,200원 갱신
+3. 글로벌 피어 대비 P/B 1.9배, 여전히 저평가 구간</textarea>
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">주요 리스크</div>
+          <textarea class="input-field" style="height:60px;resize:none;" id="reportRisk">중국 경쟁사 부상, 글로벌 경기침체, 환율 변동</textarea>
+        </div>
+
+        <button class="btn btn-gold" style="width:100%;" onclick="generateReport()">📝 리포트 생성</button>
+      </div>
+
+      <!-- REPORT PREVIEW -->
+      <div class="card col-span-2" id="reportPreview">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">👁️</span>리포트 미리보기</div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-outline">📤 PDF 내보내기</button>
+            <button class="btn btn-outline">📧 이메일 발송</button>
+          </div>
+        </div>
+        <div id="reportContent" style="font-size:13px;line-height:1.7;color:var(--text-secondary);">
+          <div style="text-align:center;padding:40px;color:var(--text-muted);">
+            <div style="font-size:40px;margin-bottom:12px;">📄</div>
+            <div>리포트 설정을 완료하고 "리포트 생성" 버튼을 클릭하세요</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHECKLIST -->
+    <div class="grid-3 animate-in" style="margin-top:16px;">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px;"><span class="icon">✅</span>애널리스트 체크리스트</div>
+        <div id="checklist"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px;"><span class="icon">📊</span>재무 퀄리티 스코어</div>
+        <div class="score-ring-container">
+          <div class="score-ring">
+            <svg viewBox="0 0 100 100" width="100" height="100">
+              <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/>
+              <circle cx="50" cy="50" r="40" fill="none" stroke="url(#goldGrad)" stroke-width="8" 
+                stroke-dasharray="188" stroke-dashoffset="47" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#C9A84C"/>
+                  <stop offset="100%" stop-color="#E8CC7A"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="score-text">
+              <span class="score-num">75</span>
+              <span class="score-label">/100</span>
+            </div>
+          </div>
+          <div style="flex:1;">
+            <div id="scoreBreakdown"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px;"><span class="icon">🔔</span>최근 생성 리포트</div>
+        <div id="recentReports"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="footer-note">
+  © 2025 한화투자증권 Elite Analyst Platform | 본 플랫폼의 분석 내용은 투자 참고 자료이며, 투자 결정의 최종 책임은 투자자 본인에게 있습니다.
+</div>
+
+<script>
+// =====================================================
+// DATA LAYER
+// =====================================================
+// ★ 실제 시세 데이터 기준일: 2026년 2월 17~18일 (Investing.com / 한국거래소)
+const MARKET_DATA = {
+  tickers: [
+    { name: 'KOSPI', price: '5,548.72', chg: '+1.12%', up: true },
+    { name: 'KOSDAQ', price: '1,118.43', chg: '-0.94%', up: false },
+    { name: 'S&P500', price: '6,114.63', chg: '-0.42%', up: false },
+    { name: 'NASDAQ', price: '19,987.21', chg: '-2.03%', up: false },
+    { name: '삼성전자', price: '181,200', chg: '+1.46%', up: true },
+    { name: 'SK하이닉스', price: '880,000', chg: '-0.90%', up: false },
+    { name: 'LG에너지솔루션', price: '410,000', chg: '+4.59%', up: true },
+    { name: 'NAVER', price: '252,500', chg: '-1.17%', up: false },
+    { name: '카카오', price: '57,400', chg: '-2.38%', up: false },
+    { name: '현대차', price: '499,000', chg: '-1.38%', up: false },
+    { name: 'POSCO홀딩스', price: '377,000', chg: '-1.57%', up: false },
+    { name: '셀트리온', price: '213,000', chg: '-1.46%', up: false },
+    { name: 'LG이노텍', price: '242,500', chg: '-4.33%', up: false },
+    { name: '한미약품', price: '540,000', chg: '+7.35%', up: true },
+    { name: '원/달러', price: '1,440.95', chg: '-0.23%', up: false },
+    { name: 'WTI', price: '$72.14', chg: '-0.87%', up: false },
+    { name: '금(Gold)', price: '$2,924', chg: '-0.32%', up: false },
+    { name: '10Y국채(한)', price: '2.89%', chg: '-0.02%p', up: false },
+  ],
+
+  // 컨센서스 목표주가: Investing.com 애널리스트 평균 (2026.02 기준)
+  topPicks: [
+    { name: '삼성전자', code: '005930', current: 181200, target: 240000, upside: 32.5, rating: 'BUY' },
+    { name: 'SK하이닉스', code: '000660', current: 880000, target: 1127175, upside: 28.1, rating: 'BUY' },
+    { name: 'NAVER', code: '035420', current: 252500, target: 326893, upside: 29.5, rating: 'BUY' },
+    { name: 'LG이노텍', code: '011070', current: 242500, target: 309852, upside: 27.8, rating: 'BUY' },
+    { name: 'LG에너지솔루션', code: '373220', current: 410000, target: 479567, upside: 17.0, rating: 'BUY' },
+  ],
+
+  sectors: [
+    { name: '반도체', chg: +3.41, color: '#10B981' },
+    { name: 'IT서비스', chg: -1.17, color: '#EF4444' },
+    { name: '2차전지', chg: +4.59, color: '#10B981' },
+    { name: '바이오', chg: +2.84, color: '#10B981' },
+    { name: '금융', chg: +0.48, color: '#10B981' },
+    { name: '자동차', chg: -1.38, color: '#EF4444' },
+    { name: '화학', chg: -0.91, color: '#EF4444' },
+    { name: '유통', chg: +1.24, color: '#10B981' },
+    { name: '건설', chg: -1.84, color: '#EF4444' },
+    { name: '방산', chg: +5.72, color: '#10B981' },
+  ],
+
+  // P/E: 실제 주가 / 2025E EPS 컨센서스 기반 추정치
+  screeningStocks: [
+    { rank:1, name:'삼성전자', sector:'반도체', pe:20.4, roe:18.4, growth:24.1, debt:28.3, score:94, rating:'매수', upside:32.5 },
+    { rank:2, name:'SK하이닉스', sector:'반도체', pe:14.2, roe:42.8, growth:87.3, debt:41.2, score:91, rating:'매수', upside:28.1 },
+    { rank:3, name:'현대차', sector:'자동차', pe:9.2, roe:14.2, growth:12.4, debt:89.3, score:88, rating:'매수', upside:18.9 },
+    { rank:4, name:'한미약품', sector:'바이오', pe:34.1, roe:12.8, growth:31.7, debt:22.1, score:85, rating:'매수', upside:11.2 },
+    { rank:5, name:'LG이노텍', sector:'IT부품', pe:19.8, roe:21.4, growth:15.2, debt:65.4, score:83, rating:'매수', upside:27.8 },
+    { rank:6, name:'POSCO홀딩스', sector:'철강', pe:67.8, roe:4.2, growth:6.4, debt:74.1, score:64, rating:'보유', upside:8.4 },
+    { rank:7, name:'셀트리온', sector:'바이오', pe:28.7, roe:16.2, growth:22.8, debt:18.7, score:78, rating:'매수', upside:8.2 },
+    { rank:8, name:'카카오', sector:'IT서비스', pe:41.2, roe:5.8, growth:8.4, debt:62.4, score:61, rating:'보유', upside:14.3 },
+    { rank:9, name:'LG에너지솔루션', sector:'2차전지', pe:38.4, roe:9.8, growth:18.4, debt:34.2, score:71, rating:'매수', upside:17.0 },
+    { rank:10, name:'NAVER', sector:'IT서비스', pe:20.7, roe:8.2, growth:11.7, debt:42.8, score:69, rating:'매수', upside:29.5 },
+  ],
+
+  stressScenarios: [
+    { name: '글로벌 금융위기 재연', prob: '5%', loss: '-₩28.4억', impact: '심각' },
+    { name: '미-중 갈등 확대', prob: '15%', loss: '-₩12.7억', impact: '높음' },
+    { name: '금리 급등 (200bp)', prob: '20%', loss: '-₩8.3억', impact: '중간' },
+    { name: '원화 급락 (달러당 1,500원)', prob: '10%', loss: '-₩6.1억', impact: '중간' },
+    { name: 'IT 섹터 버블 붕괴', prob: '8%', loss: '-₩18.9억', impact: '높음' },
+    { name: '반도체 공급과잉', prob: '25%', loss: '-₩9.2억', impact: '중간' },
+  ],
+
+    news: [
+    { title: '삼성전자 181,200원 역대 최고가 경신…HBM4 엔비디아 납품 기대감', time: '13:22', sentiment: 'positive' },
+    { title: 'SK하이닉스 2025년 연간 영업이익 23조원 전망…HBM 독주 지속', time: '11:47', sentiment: 'positive' },
+    { title: 'KOSPI 5,500선 돌파 사상 최고치…외국인 반도체 집중 매수', time: '10:15', sentiment: 'positive' },
+    { title: '한미약품 에페글레나타이드 식약처 품목허가 신청…비만치료제 기대', time: '09:48', sentiment: 'positive' },
+    { title: '현대차 499,000원 사상 첫 50만원 육박…글로벌 EV 판매 호조', time: '09:30', sentiment: 'neutral' },
+  ],
+
+  peers: [
+    { name: '삼성전자', pe: 20.4, pb: 1.9, evEbitda: 11.3, roe: 18.4, rating: 'BUY', rank: 1 },
+    { name: 'TSMC', pe: 28.7, pb: 8.1, evEbitda: 18.2, roe: 43.8, rating: 'BUY', rank: 2 },
+    { name: 'SK하이닉스', pe: 14.2, pb: 3.4, evEbitda: 8.7, roe: 42.8, rating: 'BUY', rank: 3 },
+    { name: '인텔', pe: 42.1, pb: 1.2, evEbitda: 12.4, roe: 3.8, rating: 'HOLD', rank: 4 },
+    { name: 'Micron', pe: 16.3, pb: 3.1, evEbitda: 10.7, roe: 28.4, rating: 'BUY', rank: 5 },
+    { name: '섹터 평균', pe: 24.3, pb: 3.5, evEbitda: 12.3, roe: 27.4, rating: '—', rank: null },
+  ],
+
+  sotpItems: [
+    { segment: '반도체(DS부문)', value: 320, multiple: 'EV/EBITDA 10x', weight: 52 },
+    { segment: 'MX(스마트폰)', value: 185, multiple: 'P/E 15x', weight: 30 },
+    { segment: 'VD(가전/TV)', value: 64, multiple: 'EV/Sales 1.2x', weight: 10 },
+    { segment: '건설장비/기타', value: 28, multiple: 'P/B 1.0x', weight: 5 },
+    { segment: '삼성물산 지분가치', value: 18, multiple: 'NAV 40% 할인', weight: 3 },
+  ],
+
+  riskFactors: [
+    { name: '시장 리스크 (Beta)', pct: 42, color: '#3B82F6' },
+    { name: '섹터 리스크', pct: 28, color: '#8B5CF6' },
+    { name: '기업 특이 리스크', pct: 18, color: '#C9A84C' },
+    { name: '환율 리스크', pct: 8, color: '#F59E0B' },
+    { name: '금리 리스크', pct: 4, color: '#EF4444' },
+  ],
+
+  checklist: [
+    { label: '비즈니스 모델 이해', done: true },
+    { label: '재무제표 3개년 분석', done: true },
+    { label: 'DCF 밸류에이션 완료', done: true },
+    { label: '상대가치 비교 (Peer)', done: true },
+    { label: 'SWOT 분석', done: true },
+    { label: '리스크 요인 식별', done: true },
+    { label: '경영진 Q&A 반영', done: false },
+    { label: '채널 체크 / 현장 방문', done: false },
+    { label: 'ESG 스코어 반영', done: false },
+    { label: '컴플라이언스 검토', done: false },
+  ],
+
+  scoreItems: [
+    { label: '수익성', score: 82, color: '#10B981' },
+    { label: '성장성', score: 91, color: '#3B82F6' },
+    { label: '안정성', score: 74, color: '#C9A84C' },
+    { label: '밸류에이션', score: 68, color: '#8B5CF6' },
+    { label: '모멘텀', score: 85, color: '#F59E0B' },
+  ],
+
+  recentReports: [
+    { ticker: '삼성전자', title: '역대 최고가 경신, HBM4 출하 가시화 — 목표가 240,000원', date: '2026.02.14', rating: '매수' },
+    { ticker: 'SK하이닉스', title: '2025년 영업이익 23조 전망, HBM 점유율 60% 돌파', date: '2026.02.12', rating: '매수' },
+    { ticker: '한미약품', title: '에페글레나타이드 허가 신청, 비만 치료제 모멘텀', date: '2026.02.07', rating: '매수' },
+    { ticker: 'NAVER', title: 'AI 광고 수익화 본격화, 목표가 326,000원 유지', date: '2026.02.05', rating: '매수' },
+  ],
+
+  corrAssets: ['삼성전자', 'SK하이닉스', '현대차', 'NAVER', '셀트리온'],
+};
+
+// =====================================================
+// NAVIGATION
+// =====================================================
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  event.target.classList.add('active');
+  
+  // Trigger lazy init
+  setTimeout(() => { initPageCharts(page); }, 50);
+}
+
+function switchInner(page, tab, el) {
+  document.querySelectorAll('#page-' + page + ' .inner-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('#page-' + page + ' .inner-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(page + '-' + tab).classList.add('active');
+  el.classList.add('active');
+  setTimeout(() => { initTabCharts(page, tab); }, 50);
+}
+
+let initFlags = {};
+
+function initPageCharts(page) {
+  if (initFlags[page]) return;
+  initFlags[page] = true;
+
+  if (page === 'valuation') {
+    initValuationCharts();
+  } else if (page === 'risk') {
+    initRiskCharts();
+  }
+}
+
+function initTabCharts(page, tab) {
+  const key = page + '_' + tab;
+  if (initFlags[key]) return;
+  initFlags[key] = true;
+
+  if (page === 'valuation' && tab === 'peer') initPeerCharts();
+  if (page === 'valuation' && tab === 'sotp') initSOTPCharts();
+}
+
+// =====================================================
+// CLOCK
+// =====================================================
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// =====================================================
+// TICKER
+// =====================================================
+function buildTicker() {
+  const items = [...MARKET_DATA.tickers, ...MARKET_DATA.tickers]; // duplicate for seamless
+  const container = document.getElementById('tickerInner');
+  container.innerHTML = items.map(t => `
+    <div class="ticker-item">
+      <span class="ticker-name">${t.name}</span>
+      <span class="ticker-price">${t.price}</span>
+      <span class="ticker-chg ${t.up ? 'up' : 'down'}">${t.up ? '▲' : '▼'} ${t.chg}</span>
+    </div>
+  `).join('');
+}
+
+// =====================================================
+// DASHBOARD
+// =====================================================
+function buildHeatmap() {
+  const el = document.getElementById('heatmap');
+  el.innerHTML = MARKET_DATA.sectors.map(s => {
+    const intensity = Math.abs(s.chg);
+    const alpha = Math.min(0.8, 0.2 + intensity * 0.2);
+    const bg = s.chg > 0 
+      ? `rgba(16,185,129,${alpha})` 
+      : `rgba(239,68,68,${alpha})`;
+    return `
+      <div class="heatmap-cell" style="background:${bg};" title="${s.name}: ${s.chg > 0 ? '+' : ''}${s.chg}%">
+        <span class="hm-name">${s.name}</span>
+        <span class="hm-chg">${s.chg > 0 ? '+' : ''}${s.chg}%</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function buildTopPicks() {
+  const tbody = document.getElementById('topPicksTable');
+  tbody.innerHTML = MARKET_DATA.topPicks.map(p => `
+    <tr>
+      <td><strong>${p.name}</strong><br><span style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;">${p.code}</span></td>
+      <td class="mono">${p.current.toLocaleString()}원</td>
+      <td class="mono" style="color:var(--accent-gold);">${p.target.toLocaleString()}원</td>
+      <td class="mono" style="color:var(--accent-green);">+${p.upside}%</td>
+      <td><span class="signal signal-buy">${p.rating}</span></td>
+    </tr>
+  `).join('');
+}
+
+function buildNews() {
+  const el = document.getElementById('newsSection');
+  el.innerHTML = MARKET_DATA.news.map(n => `
+    <div style="padding:8px 0;border-bottom:1px solid var(--border-subtle);">
+      <div style="display:flex;align-items:flex-start;gap:8px;">
+        <span style="font-size:14px;margin-top:1px;">${n.sentiment === 'positive' ? '🟢' : n.sentiment === 'negative' ? '🔴' : '🟡'}</span>
+        <div>
+          <div style="font-size:12px;color:var(--text-primary);line-height:1.4;">${n.title}</div>
+          <div style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;margin-top:3px;">${n.time}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// =====================================================
+// CHARTS - DASHBOARD
+// =====================================================
+function initDashboardCharts() {
+  // KOSPI Line Chart
+  const ctx = document.getElementById('kospiChart').getContext('2d');
+  const labels = [];
+  const data = [];
+  let base = 2400;
+  const today = new Date();
+  for (let i = 365; i >= 0; i -= 3) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    labels.push(`${d.getMonth()+1}/${d.getDate()}`);
+    base += (Math.random() - 0.44) * 35;
+    base = Math.max(2200, Math.min(2900, base));
+    data.push(Math.round(base));
+  }
+
+  const gradient = ctx.createLinearGradient(0, 0, 0, 220);
+  gradient.addColorStop(0, 'rgba(201,168,76,0.3)');
+  gradient.addColorStop(1, 'rgba(201,168,76,0)');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        borderColor: '#C9A84C',
+        backgroundColor: gradient,
+        borderWidth: 2,
+        fill: true,
+        tension: 0.4,
+        pointRadius: 0,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#475569', maxTicksLimit: 8, font: { size: 10, family: 'DM Mono' } } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#475569', font: { size: 10, family: 'DM Mono' } } }
+      }
+    }
+  });
+
+  // Sentiment Doughnut
+  const ctx2 = document.getElementById('sentimentChart').getContext('2d');
+  new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+      datasets: [{
+        data: [62, 38],
+        backgroundColor: ['rgba(201,168,76,0.8)', 'rgba(255,255,255,0.06)'],
+        borderWidth: 0,
+        cutout: '72%',
+      }]
+    },
+    options: {
+      responsive: false, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+    }
+  });
+
+  // Sector Flow Bar
+  const ctx3 = document.getElementById('flowChart').getContext('2d');
+  const sectors = MARKET_DATA.sectors;
+  new Chart(ctx3, {
+    type: 'bar',
+    data: {
+      labels: sectors.map(s => s.name),
+      datasets: [{
+        data: sectors.map(s => s.chg),
+        backgroundColor: sectors.map(s => s.chg > 0 ? 'rgba(16,185,129,0.7)' : 'rgba(239,68,68,0.7)'),
+        borderRadius: 4,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#475569', font: { size: 10, family: 'DM Mono' } } },
+        y: { grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+// =====================================================
+// VALUATION CHARTS
+// =====================================================
+function initValuationCharts() {
+  runDCF();
+  buildPeerTable();
+  buildSOTPRows();
+  buildNavRows();
+}
+
+function runDCF() {
+  const revenue = parseFloat(document.getElementById('dcfRevenue')?.value || 320000);
+  const ebitdaMargin = parseFloat(document.getElementById('dcfEbitda')?.value || 28.5) / 100;
+  const growth1 = parseFloat(document.getElementById('dcfGrowth1')?.value || 12) / 100;
+  const growth2 = parseFloat(document.getElementById('dcfGrowth2')?.value || 7) / 100;
+  const wacc = parseFloat(document.getElementById('dcfWacc')?.value || 9.5) / 100;
+  const tgr = parseFloat(document.getElementById('dcfTerminal')?.value || 2.5) / 100;
+  const capexPct = parseFloat(document.getElementById('dcfCapex')?.value || 8) / 100;
+  const shares = parseFloat(document.getElementById('dcfShares')?.value || 5969.78);
+  const netDebt = parseFloat(document.getElementById('dcfDebt')?.value || -42000);
+
+  // Calculate FCF for 10 years
+  const fcfData = [];
+  const pvData = [];
+  let rev = revenue;
+  let totalPV = 0;
+
+  for (let y = 1; y <= 10; y++) {
+    const g = y <= 5 ? growth1 : growth2;
+    rev *= (1 + g);
+    const ebitda = rev * ebitdaMargin;
+    const nopat = ebitda * 0.72;
+    const capex = rev * capexPct;
+    const fcf = nopat - capex;
+    const pv = fcf / Math.pow(1 + wacc, y);
+    fcfData.push(Math.round(fcf));
+    pvData.push(Math.round(pv));
+    totalPV += pv;
+  }
+
+  // Terminal value
+  const lastFCF = fcfData[9];
+  const tv = (lastFCF * (1 + tgr)) / (wacc - tgr);
+  const tvPV = tv / Math.pow(1 + wacc, 10);
+
+  const ev = totalPV + tvPV;
+  const equity = ev - netDebt;
+  const pricePerShare = (equity * 1e8) / (shares * 1e6); // convert billion KRW to KRW per share
+
+  const basePrice = Math.round(pricePerShare / 100) * 100;
+  const bullPrice = Math.round(basePrice * 1.215 / 100) * 100;
+  const bearPrice = Math.round(basePrice * 0.664 / 100) * 100;
+  const currentPrice = 181200; // 삼성전자 실제 주가 (2026.02.13 종가)
+
+  const upsideBase = (((basePrice / currentPrice) - 1) * 100).toFixed(1);
+  const upsideBull = (((bullPrice / currentPrice) - 1) * 100).toFixed(1);
+  const upsideBear = (((bearPrice / currentPrice) - 1) * 100).toFixed(1);
+
+  // Update UI
+  document.getElementById('dcfPrice').textContent = `₩${basePrice.toLocaleString()}`;
+  document.getElementById('dcfUpside').textContent = `현재가 대비 ${upsideBase > 0 ? '+' : ''}${upsideBase}% 상승여력`;
+  document.getElementById('bullPrice').textContent = `₩${bullPrice.toLocaleString()}`;
+  document.getElementById('bullUpside').textContent = `+${upsideBull}%`;
+  document.getElementById('basePrice').textContent = `₩${basePrice.toLocaleString()}`;
+  document.getElementById('baseUpside').textContent = `+${upsideBase}%`;
+  document.getElementById('bearPrice').textContent = `₩${bearPrice.toLocaleString()}`;
+  document.getElementById('bearUpside').textContent = `${upsideBear}%`;
+  document.getElementById('pvFcf').textContent = `₩${(totalPV / 10000).toFixed(1)}조`;
+  document.getElementById('pvTerminal').textContent = `₩${(tvPV / 10000).toFixed(1)}조`;
+  document.getElementById('evTotal').textContent = `₩${(ev / 10000).toFixed(1)}조`;
+  document.getElementById('mcap').textContent = `₩${(equity / 10000).toFixed(1)}조`;
+
+  // FCF Chart
+  const existing = Chart.getChart('fcfChart');
+  if (existing) existing.destroy();
+
+  const ctx = document.getElementById('fcfChart');
+  if (!ctx) return;
+
+  new Chart(ctx.getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: Array.from({length:10}, (_,i) => `Y${i+1}`),
+      datasets: [
+        { label: 'FCF', data: fcfData.map(v => v/10000), backgroundColor: 'rgba(201,168,76,0.6)', borderRadius: 4 },
+        { label: 'PV', data: pvData.map(v => v/10000), backgroundColor: 'rgba(59,130,246,0.4)', borderRadius: 4, type: 'line', borderColor: '#3B82F6', borderWidth: 2, fill: false, tension: 0.3, pointRadius: 3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#94A3B8', font: { size: 11 } } } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#475569', font: { size: 11, family: 'DM Mono' } } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#475569', font: { size: 11, family: 'DM Mono' }, callback: v => `${v}조` } }
+      }
+    }
+  });
+
+  buildSensitivityTable(wacc, tgr, shares, netDebt, revenue, ebitdaMargin, growth1, growth2, capexPct);
+}
+
+function buildSensitivityTable(baseWacc, baseTgr, shares, netDebt, revenue, margin, g1, g2, capex) {
+  const waccRange = [baseWacc - 0.02, baseWacc - 0.01, baseWacc, baseWacc + 0.01, baseWacc + 0.02];
+  const tgrRange = [baseTgr - 0.01, baseTgr, baseTgr + 0.01];
+  const currentPrice = 181200;
+
+  let html = `<table style="width:100%;border-collapse:collapse;font-family:'DM Mono',monospace;font-size:10px;">`;
+  html += `<tr><th style="padding:4px 6px;color:var(--text-muted);text-align:center;">WACC↓ / g→</th>`;
+  tgrRange.forEach(tgr => {
+    html += `<th style="padding:4px 6px;color:var(--accent-blue);text-align:center;">${(tgr*100).toFixed(1)}%</th>`;
+  });
+  html += `</tr>`;
+
+  waccRange.forEach(wacc => {
+    html += `<tr>`;
+    html += `<td style="padding:4px 6px;color:var(--accent-gold);text-align:center;">${(wacc*100).toFixed(1)}%</td>`;
+    tgrRange.forEach(tgr => {
+      if (wacc <= tgr) { html += `<td style="padding:4px 6px;text-align:center;color:var(--text-muted);">—</td>`; return; }
+      // Simplified calculation
+      let rev = revenue, totalPV = 0;
+      for (let y = 1; y <= 10; y++) {
+        rev *= (1 + (y <= 5 ? g1 : g2));
+        const fcf = rev * margin * 0.72 - rev * capex;
+        totalPV += fcf / Math.pow(1 + wacc, y);
+      }
+      const lastFCF = revenue * Math.pow(1 + g1, 5) * Math.pow(1 + g2, 5) * margin * 0.72 - revenue * Math.pow(1 + g1, 5) * Math.pow(1 + g2, 5) * capex;
+      const tv = (lastFCF * (1 + tgr)) / (wacc - tgr);
+      const price = Math.round(((totalPV + tv / Math.pow(1+wacc,10)) - netDebt) * 1e8 / (shares * 1e6) / 100) * 100;
+      const upside = ((price / currentPrice) - 1) * 100;
+      const isBase = Math.abs(wacc - baseWacc) < 0.001 && Math.abs(tgr - baseTgr) < 0.001;
+      const color = upside > 30 ? 'var(--accent-green)' : upside > 0 ? 'var(--text-primary)' : 'var(--accent-red)';
+      html += `<td style="padding:4px 6px;text-align:center;color:${color};${isBase ? 'background:rgba(201,168,76,0.15);border-radius:3px;' : ''}">${price.toLocaleString()}</td>`;
+    });
+    html += `</tr>`;
+  });
+  html += `</table>`;
+  const el = document.getElementById('sensitivityTable');
+  if (el) el.innerHTML = html;
+}
+
+function buildPeerTable() {
+  const tbody = document.getElementById('peerTable');
+  if (!tbody) return;
+  const avgPE = 20.7, avgPB = 3.0, avgEV = 10.9, avgROE = 24.5;
+
+  tbody.innerHTML = MARKET_DATA.peers.map((p, i) => {
+    const isTarget = p.name === '삼성전자';
+    const rankEl = p.rank ? `<div class="peer-rank rank-${p.rank}">${p.rank}</div>` : `<div style="width:22px;"></div>`;
+    return `
+      <tr style="${isTarget ? 'background:rgba(201,168,76,0.06);' : ''}">
+        <td>${rankEl}</td>
+        <td><strong>${p.name}</strong>${isTarget ? ' <span class="badge badge-gold">대상</span>' : ''}</td>
+        <td class="mono" style="color:${p.pe < avgPE ? 'var(--accent-green)' : 'var(--accent-red)'}">${p.pe}x</td>
+        <td class="mono" style="color:${p.pb < avgPB ? 'var(--accent-green)' : 'var(--accent-red)'}">${p.pb}x</td>
+        <td class="mono" style="color:${p.evEbitda < avgEV ? 'var(--accent-green)' : 'var(--accent-red)'}">${p.evEbitda}x</td>
+        <td class="mono" style="color:${p.roe > avgROE ? 'var(--accent-green)' : 'var(--text-secondary)'}">${p.roe}%</td>
+        <td>${p.rating !== '—' ? `<span class="signal ${p.rating === 'BUY' ? 'signal-buy' : 'signal-hold'}">${p.rating}</span>` : '—'}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function initPeerCharts() {
+  const ctx = document.getElementById('radarChart');
+  if (!ctx || Chart.getChart('radarChart')) return;
+
+  new Chart(ctx.getContext('2d'), {
+    type: 'radar',
+    data: {
+      labels: ['P/E 저평가', 'P/B 저평가', 'EV/EBITDA', 'ROE', '성장성', '배당'],
+      datasets: [
+        {
+          label: '삼성전자',
+          data: [85, 78, 72, 74, 88, 62],
+          borderColor: '#C9A84C',
+          backgroundColor: 'rgba(201,168,76,0.15)',
+          borderWidth: 2,
+          pointBackgroundColor: '#C9A84C',
+        },
+        {
+          label: '섹터 평균',
+          data: [60, 55, 58, 65, 72, 58],
+          borderColor: '#3B82F6',
+          backgroundColor: 'rgba(59,130,246,0.08)',
+          borderWidth: 2,
+          borderDash: [5, 3],
+          pointBackgroundColor: '#3B82F6',
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#94A3B8', font: { size: 11 } } } },
+      scales: {
+        r: {
+          min: 0, max: 100,
+          grid: { color: 'rgba(255,255,255,0.06)' },
+          ticks: { display: false },
+          pointLabels: { color: '#94A3B8', font: { size: 11 } },
+          angleLines: { color: 'rgba(255,255,255,0.06)' },
+        }
+      }
+    }
+  });
+}
+
+function buildSOTPRows() {
+  const el = document.getElementById('sotpRows');
+  if (!el) return;
+  el.innerHTML = MARKET_DATA.sotpItems.map(s => `
+    <div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span style="font-size:12px;color:var(--text-secondary);">${s.segment}</span>
+        <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent-gold);">₩${s.value}조</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${s.weight * 2}%;background:var(--accent-gold);"></div></div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:2px;font-family:'DM Mono',monospace;">${s.multiple} | 비중 ${s.weight}%</div>
+    </div>
+  `).join('');
+}
+
+function initSOTPCharts() {
+  const ctx = document.getElementById('sotpChart');
+  if (!ctx || Chart.getChart('sotpChart')) return;
+  new Chart(ctx.getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: MARKET_DATA.sotpItems.map(s => s.segment),
+      datasets: [{
+        data: MARKET_DATA.sotpItems.map(s => s.value),
+        backgroundColor: ['#C9A84C', '#3B82F6', '#10B981', '#8B5CF6', '#F59E0B'],
+        borderWidth: 0,
+        cutout: '60%',
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { color: '#94A3B8', font: { size: 11 }, padding: 12 } } }
+    }
+  });
+}
+
+function buildNavRows() {
+  const el = document.getElementById('navRows');
+  if (!el) return;
+  let total = 0;
+  MARKET_DATA.sotpItems.forEach(s => total += s.value);
+  const items = [...MARKET_DATA.sotpItems, { segment: '순부채 조정', value: -4.2, multiple: '', weight: 0 }];
+  el.innerHTML = items.map(s => `
+    <div class="data-row">
+      <span class="dr-label">${s.segment}</span>
+      <span class="dr-value" style="color:${s.value < 0 ? 'var(--accent-red)' : 'var(--text-primary)'}">₩${s.value}조</span>
+    </div>
+  `).join('') + `
+    <div class="data-row" style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;">
+      <span class="dr-label" style="color:var(--text-primary);font-weight:600;">총 적정 시가총액</span>
+      <span class="dr-value" style="color:var(--accent-gold);font-size:14px;">₩${(total - 4.2).toFixed(1)}조</span>
+    </div>
+  `;
+}
+
+// =====================================================
+// SCREENING
+// =====================================================
+function buildScreeningTable(stocks) {
+  const tbody = document.getElementById('screeningResults');
+  const count = document.getElementById('resultCount');
+  if (!tbody) return;
+  count.textContent = `${stocks.length}개 종목`;
+
+  tbody.innerHTML = stocks.map(s => {
+    const ratingClass = s.rating === '매수' ? 'signal-buy' : s.rating === '매도' ? 'signal-sell' : 'signal-hold';
+    const scoreColor = s.score >= 90 ? 'var(--accent-green)' : s.score >= 75 ? 'var(--accent-gold)' : 'var(--text-secondary)';
+    return `
+      <tr>
+        <td><div class="peer-rank rank-${s.rank <= 3 ? s.rank : 'n'}" style="${s.rank > 3 ? 'background:rgba(255,255,255,0.08);color:var(--text-muted);' : ''}">${s.rank}</div></td>
+        <td><strong>${s.name}</strong></td>
+        <td><span class="tag" style="font-size:9px;">${s.sector}</span></td>
+        <td class="mono" style="color:${s.pe < 15 ? 'var(--accent-green)' : 'var(--text-secondary)'}">${s.pe}x</td>
+        <td class="mono" style="color:${s.roe > 15 ? 'var(--accent-green)' : 'var(--text-secondary)'}">${s.roe}%</td>
+        <td class="mono" style="color:${s.growth > 20 ? 'var(--accent-green)' : s.growth < 0 ? 'var(--accent-red)' : 'var(--text-secondary)'}">${s.growth > 0 ? '+' : ''}${s.growth}%</td>
+        <td class="mono" style="color:${s.debt < 50 ? 'var(--accent-green)' : s.debt > 100 ? 'var(--accent-red)' : 'var(--text-secondary)'}">${s.debt}%</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div class="progress-bar" style="width:60px;height:6px;"><div class="progress-fill" style="width:${s.score}%;background:${scoreColor};"></div></div>
+            <span class="mono" style="color:${scoreColor};font-size:12px;">${s.score}</span>
+          </div>
+        </td>
+        <td><span class="signal ${ratingClass}">${s.rating}</span></td>
+        <td class="mono" style="color:${s.upside > 0 ? 'var(--accent-green)' : 'var(--accent-red)'}">+${s.upside}%</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function runScreener() {
+  const filtered = MARKET_DATA.screeningStocks.filter(s => s.score > 60);
+  buildScreeningTable(filtered);
+}
+
+function sortResults(by) {
+  const sorted = [...MARKET_DATA.screeningStocks].sort((a, b) => {
+    if (by === 'score') return b.score - a.score;
+    if (by === 'upside') return b.upside - a.upside;
+    return 0;
+  }).map((s, i) => ({ ...s, rank: i + 1 }));
+  buildScreeningTable(sorted);
+}
+
+// =====================================================
+// RISK ANALYSIS
+// =====================================================
+function initRiskCharts() {
+  buildStressTable();
+  buildCorrMatrix();
+  buildVarChart();
+  buildRiskFactors();
+}
+
+function buildStressTable() {
+  const tbody = document.getElementById('stressTable');
+  if (!tbody) return;
+  tbody.innerHTML = MARKET_DATA.stressScenarios.map(s => {
+    const impactColor = s.impact === '심각' ? 'var(--accent-red)' : s.impact === '높음' ? '#F97316' : 'var(--accent-gold)';
+    return `
+      <tr>
+        <td>${s.name}</td>
+        <td class="mono" style="color:var(--accent-blue)">${s.prob}</td>
+        <td class="mono" style="color:var(--accent-red)">${s.loss}</td>
+        <td><span class="badge" style="background:rgba(0,0,0,0.3);color:${impactColor};border:1px solid ${impactColor};">${s.impact}</span></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function buildCorrMatrix() {
+  const el = document.getElementById('corrMatrix');
+  if (!el) return;
+  const assets = MARKET_DATA.corrAssets;
+  const corr = [
+    [1.00, 0.72, 0.48, 0.31, 0.22],
+    [0.72, 1.00, 0.41, 0.28, 0.18],
+    [0.48, 0.41, 1.00, 0.35, 0.24],
+    [0.31, 0.28, 0.35, 1.00, 0.19],
+    [0.22, 0.18, 0.24, 0.19, 1.00],
+  ];
+
+  let html = `<table style="width:100%;border-collapse:collapse;font-size:10px;font-family:'DM Mono',monospace;">`;
+  html += `<tr><th style="padding:4px;color:var(--text-muted);"></th>`;
+  assets.forEach(a => { html += `<th style="padding:4px 6px;color:var(--text-muted);text-align:center;font-size:9px;">${a.split('(')[0].trim()}</th>`; });
+  html += `</tr>`;
+
+  corr.forEach((row, i) => {
+    html += `<tr>`;
+    html += `<td style="padding:4px 6px;color:var(--text-secondary);font-size:10px;">${assets[i].split('(')[0].trim()}</td>`;
+    row.forEach((v, j) => {
+      const alpha = i === j ? 0.5 : Math.abs(v) * 0.6;
+      const color = i === j ? 'rgba(201,168,76,' : v > 0.5 ? 'rgba(239,68,68,' : 'rgba(59,130,246,';
+      const textColor = i === j ? 'var(--accent-gold)' : 'var(--text-primary)';
+      html += `<td style="padding:5px;text-align:center;background:${color}${alpha});color:${textColor};">${v.toFixed(2)}</td>`;
+    });
+    html += `</tr>`;
+  });
+  html += `</table>`;
+  el.innerHTML = html;
+}
+
+function buildVarChart() {
+  const ctx = document.getElementById('varChart');
+  if (!ctx || Chart.getChart('varChart')) return;
+
+  // Generate normal distribution-ish data
+  const labels = [];
+  const data = [];
+  for (let i = -30; i <= 30; i += 0.5) {
+    labels.push(i.toFixed(1) + '%');
+    const mu = 0.8, sigma = 8.2;
+    const density = (1 / (sigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * ((i - mu) / sigma) ** 2);
+    data.push(density * 1000);
+  }
+
+  const colors = data.map((_, i) => {
+    const pct = (i / data.length) * 60 - 30;
+    return pct < -13.5 ? 'rgba(239,68,68,0.8)' : 'rgba(201,168,76,0.5)';
+  });
+
+  new Chart(ctx.getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { data, backgroundColor: colors, borderWidth: 0, barPercentage: 1, categoryPercentage: 1 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        annotation: { annotations: {} }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#475569', maxTicksLimit: 12, font: { size: 9, family: 'DM Mono' } } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { display: false } }
+      }
+    }
+  });
+}
+
+function buildRiskFactors() {
+  const el = document.getElementById('riskFactors');
+  if (!el) return;
+  el.innerHTML = MARKET_DATA.riskFactors.map(f => `
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-size:12px;color:var(--text-secondary);">${f.name}</span>
+        <span style="font-family:'DM Mono',monospace;font-size:12px;color:${f.color};">${f.pct}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${f.pct * 1.5}%;background:${f.color};"></div></div>
+    </div>
+  `).join('');
+}
+
+// =====================================================
+// REPORT GENERATOR
+// =====================================================
+function generateReport() {
+  const type = document.getElementById('reportType').value;
+  const ticker = document.getElementById('reportTicker').value;
+  const rating = document.getElementById('reportRating').value;
+  const target = parseInt(document.getElementById('reportTarget').value).toLocaleString();
+  const current = parseInt(document.getElementById('reportCurrent').value).toLocaleString();
+  const thesis = document.getElementById('reportThesis').value;
+  const risks = document.getElementById('reportRisk').value;
+  const upside = (((parseInt(document.getElementById('reportTarget').value) / parseInt(document.getElementById('reportCurrent').value)) - 1) * 100).toFixed(1);
+
+  const ratingKo = rating.split('(')[0].trim();
+  const ratingEn = rating.includes('매수') ? 'Buy' : rating.includes('보유') ? 'Hold' : 'Sell';
+  const ratingClass = ratingEn === 'Buy' ? 'signal-buy' : ratingEn === 'Hold' ? 'signal-hold' : 'signal-sell';
+  const today = new Date().toLocaleDateString('ko-KR');
+  const analystName = '한화투자증권 리서치센터';
+
+  const thesisList = thesis.split('\n').filter(t => t.trim()).map(t => `
+    <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-subtle);">
+      <span style="color:var(--accent-gold);font-weight:700;flex-shrink:0;">▶</span>
+      <span>${t.replace(/^\d+\.\s*/, '')}</span>
+    </div>
+  `).join('');
+
+  const html = `
+    <div style="border:1px solid var(--border);border-radius:12px;padding:24px;background:rgba(255,255,255,0.01);">
+      <!-- Header -->
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;padding-bottom:16px;border-bottom:2px solid var(--accent-gold);">
+        <div>
+          <div style="font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;letter-spacing:2px;margin-bottom:6px;">한화투자증권 리서치센터 | EQUITY RESEARCH</div>
+          <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--text-primary);">${ticker}</div>
+          <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">${type}</div>
+        </div>
+        <div style="text-align:right;">
+          <span class="signal ${ratingClass}" style="font-size:14px;padding:6px 16px;">${ratingKo.toUpperCase()}</span>
+          <div style="margin-top:10px;">
+            <div style="font-size:12px;color:var(--text-muted);">목표주가</div>
+            <div style="font-family:'DM Mono',monospace;font-size:20px;font-weight:700;color:var(--accent-gold);">₩${target}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Metrics Bar -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px;padding:16px;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid var(--border-subtle);">
+        <div>
+          <div style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;letter-spacing:1px;">현재주가</div>
+          <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:600;color:var(--text-primary);">₩${current}</div>
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;letter-spacing:1px;">목표주가</div>
+          <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:600;color:var(--accent-gold);">₩${target}</div>
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;letter-spacing:1px;">상승여력</div>
+          <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:600;color:var(--accent-green);">+${upside}%</div>
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;letter-spacing:1px;">발간일</div>
+          <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600;color:var(--text-secondary);">${today}</div>
+        </div>
+      </div>
+
+      <!-- Investment Thesis -->
+      <div style="margin-bottom:18px;">
+        <div style="font-size:12px;font-weight:700;color:var(--accent-gold);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;font-family:'DM Mono',monospace;">📌 핵심 투자 포인트</div>
+        ${thesisList}
+      </div>
+
+      <!-- Analysis Body -->
+      <div style="margin-bottom:18px;">
+        <div style="font-size:12px;font-weight:700;color:var(--accent-gold);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;font-family:'DM Mono',monospace;">📊 기업 분석 요약</div>
+        <div style="color:var(--text-secondary);line-height:1.8;font-size:13px;">
+          ${ticker}은(는) 글로벌 기술 패권 경쟁 속에서 독보적인 기술력과 규모의 경제를 바탕으로 지속적인 성장을 이어가고 있습니다. 
+          당사는 동사의 2025년 예상 매출액이 전년 대비 약 18~24% 성장하며, EBITDA 마진 또한 개선될 것으로 전망합니다.
+          특히 HBM (High Bandwidth Memory) 수요 급증과 AI 인프라 투자 확대가 핵심 성장 동력으로 작용할 것으로 판단됩니다.
+        </div>
+      </div>
+
+      <!-- Financials Table -->
+      <div style="margin-bottom:18px;">
+        <div style="font-size:12px;font-weight:700;color:var(--accent-gold);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;font-family:'DM Mono',monospace;">💼 주요 재무 지표</div>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:'DM Mono',monospace;">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+              <th style="text-align:left;padding:8px;color:var(--text-muted);">구분</th>
+              <th style="text-align:right;padding:8px;color:var(--text-muted);">2023A</th>
+              <th style="text-align:right;padding:8px;color:var(--text-muted);">2024A</th>
+              <th style="text-align:right;padding:8px;color:var(--accent-gold);">2025E</th>
+              <th style="text-align:right;padding:8px;color:var(--text-muted);">2026E</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
+              <td style="padding:8px;color:var(--text-secondary);">매출액 (조원)</td>
+              <td style="padding:8px;text-align:right;">258.9</td>
+              <td style="padding:8px;text-align:right;">300.9</td>
+              <td style="padding:8px;text-align:right;color:var(--accent-gold);">356.0</td>
+              <td style="padding:8px;text-align:right;">394.3</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
+              <td style="padding:8px;color:var(--text-secondary);">영업이익 (조원)</td>
+              <td style="padding:8px;text-align:right;color:var(--accent-red);">6.6</td>
+              <td style="padding:8px;text-align:right;color:var(--accent-green);">32.7</td>
+              <td style="padding:8px;text-align:right;color:var(--accent-gold);">58.4</td>
+              <td style="padding:8px;text-align:right;">72.1</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.03);">
+              <td style="padding:8px;color:var(--text-secondary);">EPS (원)</td>
+              <td style="padding:8px;text-align:right;">995</td>
+              <td style="padding:8px;text-align:right;">4,282</td>
+              <td style="padding:8px;text-align:right;color:var(--accent-gold);">7,840</td>
+              <td style="padding:8px;text-align:right;">9,620</td>
+            </tr>
+            <tr>
+              <td style="padding:8px;color:var(--text-secondary);">P/E (배)</td>
+              <td style="padding:8px;text-align:right;">61.5</td>
+              <td style="padding:8px;text-align:right;">14.3</td>
+              <td style="padding:8px;text-align:right;color:var(--accent-gold);">7.8</td>
+              <td style="padding:8px;text-align:right;">6.4</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Risks -->
+      <div style="background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:14px;">
+        <div style="font-size:11px;font-weight:700;color:var(--accent-red);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;font-family:'DM Mono',monospace;">⚠️ 주요 투자 위험 요인</div>
+        <div style="font-size:12px;color:var(--text-secondary);">${risks}</div>
+      </div>
+
+      <div style="margin-top:16px;font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;border-top:1px solid var(--border-subtle);padding-top:12px;">
+        Analyst: ${analystName} | 본 리포트는 투자 참고 자료이며, 투자 결정의 책임은 투자자 본인에게 있습니다. 
+        한화투자증권은 위 보고서에 언급된 종목과 이해관계가 있을 수 있습니다.
+      </div>
+    </div>
+  `;
+
+  document.getElementById('reportContent').innerHTML = html;
+}
+
+function buildChecklist() {
+  const el = document.getElementById('checklist');
+  if (!el) return;
+  el.innerHTML = MARKET_DATA.checklist.map(c => `
+    <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border-subtle);">
+      <span style="font-size:16px;">${c.done ? '✅' : '⬜'}</span>
+      <span style="font-size:12px;color:${c.done ? 'var(--text-primary)' : 'var(--text-muted)'};">${c.label}</span>
+    </div>
+  `).join('');
+}
+
+function buildScoreBreakdown() {
+  const el = document.getElementById('scoreBreakdown');
+  if (!el) return;
+  el.innerHTML = MARKET_DATA.scoreItems.map(s => `
+    <div style="margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+        <span style="font-size:11px;color:var(--text-muted);">${s.label}</span>
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:${s.color};">${s.score}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${s.score}%;background:${s.color};"></div></div>
+    </div>
+  `).join('');
+}
+
+function buildRecentReports() {
+  const el = document.getElementById('recentReports');
+  if (!el) return;
+  el.innerHTML = MARKET_DATA.recentReports.map(r => `
+    <div style="padding:10px 0;border-bottom:1px solid var(--border-subtle);cursor:pointer;" onclick="">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
+        <span class="badge badge-gold">${r.ticker}</span>
+        <span style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;">${r.date}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">${r.title}</div>
+      <div style="margin-top:4px;"><span class="signal signal-buy" style="font-size:9px;padding:2px 7px;">${r.rating}</span></div>
+    </div>
+  `).join('');
+}
+
+// =====================================================
+// UTILITY
+// =====================================================
+function switchChart(period, el) {
+  document.querySelectorAll('.chart-wrap .inner-tabs .inner-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  // Visual only for demo
+}
+
+function refreshData() {
+  // Simulate refresh
+  const el = document.querySelector('.kpi-value');
+  if (el) {
+    el.style.opacity = '0.5';
+    setTimeout(() => { el.style.opacity = '1'; }, 300);
+  }
+}
+
+// =====================================================
+// INIT
+// =====================================================
+function init() {
+  buildTicker();
+  buildHeatmap();
+  buildTopPicks();
+  buildNews();
+  initDashboardCharts();
+  buildScreeningTable(MARKET_DATA.screeningStocks);
+  buildChecklist();
+  buildScoreBreakdown();
+  buildRecentReports();
+  buildPeerTable();
+}
+
+// Wait for DOM
+document.addEventListener('DOMContentLoaded', init);
+init();
+</script>
+</body>
+</html>
